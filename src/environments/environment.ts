@@ -1,5 +1,5 @@
 // src/environments/environment.ts
 export const environment = {
   production: true,
-  apiUrl: 'https://backendmagicdoors-production.up.railway.app/api', 
+  apiUrl: 'http://localhost:3000/api', 
 };
