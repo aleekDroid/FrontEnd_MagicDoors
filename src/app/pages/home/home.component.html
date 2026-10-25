@@ -6,7 +6,13 @@
   <div class="home-header">
     <div>
       <h1>Panel de Aulas</h1>
-      <p>Vista de planta — Edificio "K" · Planta Alta</p>
+      <p>
+        @if (currentBuilding(); as b) {
+          Vista de planta — {{ b.nombre }} · {{ b.totalAulas }} aulas
+        } @else {
+          Vista de planta
+        }
+      </p>
     </div>
     <div class="status-legend">
       <div class="legend-item">
@@ -24,8 +30,20 @@
     </div>
   </div>
 
+  <!-- ── Carrusel de edificios ── -->
+  <section class="building-carousel" aria-label="Carrusel de edificios">
+
+  <button
+    type="button"
+    id="btn-prev-building"
+    class="carousel-arrow arrow-prev"
+    (click)="prevBuilding()"
+    [disabled]="!canNavigate()"
+    aria-label="Edificio anterior"
+  >◀</button>
+
   <!-- Floor plan container -->
-  <div class="floor-plan-wrapper">
+  <div class="floor-plan-wrapper" [class.is-switching]="switching()">
 
     <!-- Blueprint background decorations -->
     <div class="blueprint-bg" aria-hidden="true">
@@ -49,14 +67,40 @@
       </div>
     </div>
 
-    <!-- Floor plan -->
-    <div class="floor-plan">
+    <div class="carousel-viewport">
+
+    @if (buildingsError()) {
+      <div class="carousel-empty">
+        <span class="material-symbols-rounded">cloud_off</span>
+        <p>{{ buildingsError() }}</p>
+      </div>
+    } @else if (!loading() && buildings().length === 0) {
+      <div class="carousel-empty">
+        <span class="material-symbols-rounded">domain_disabled</span>
+        <p>No hay edificios registrados.</p>
+      </div>
+    }
+
+    @for (building of currentBuildingView(); track building.id) {
+    <!-- Floor plan (se recrea al cambiar de edificio → animación de entrada) -->
+    <div
+      class="floor-plan"
+      [class.slide-next]="slideDirection() === 'next'"
+      [class.slide-prev]="slideDirection() === 'prev'"
+    >
 
       <!-- Building label -->
       <div class="building-label">
-        <span class="building-title">EDIFICIO "K"</span>
-        <span class="building-subtitle">PLANTA ALTA · UTEQ</span>
+        <span class="building-title">EDIFICIO "{{ building.codigo | uppercase }}"</span>
+        <span class="building-subtitle">{{ building.pisos }} {{ building.pisos === 1 ? 'PISO' : 'PISOS' }} · UTEQ</span>
       </div>
+
+      @if (classrooms().length === 0) {
+        <div class="carousel-empty">
+          <span class="material-symbols-rounded">meeting_room</span>
+          <p>Este edificio aún no tiene aulas registradas.</p>
+        </div>
+      } @else {
 
       <!-- Outer building shell -->
       <div class="building-shell">
@@ -99,6 +143,10 @@
 
                 <!-- Room ID tag (architectural) -->
                 <div class="room-id">{{ room.name }}</div>
+
+                @if (room.tieneHardwareFisico) {
+                  <span class="hw-badge material-symbols-rounded" title="Cerradura física conectada">memory</span>
+                }
 
                 <!-- Active class mini-info -->
                 @if (room.status === 'active' && room.currentSession) {
@@ -162,6 +210,10 @@
 
                 <div class="room-id">{{ room.name }}</div>
 
+                @if (room.tieneHardwareFisico) {
+                  <span class="hw-badge material-symbols-rounded" title="Cerradura física conectada">memory</span>
+                }
+
                 @if (room.status === 'active' && room.currentSession) {
                   <div class="room-session-hint">
                     <span>{{ room.currentSession.subject }}</span>
@@ -173,14 +225,45 @@
         </div>
 
       </div><!-- /building-shell -->
+      }
 
     </div><!-- /floor-plan -->
+    }
+    </div><!-- /carousel-viewport -->
   </div><!-- /floor-plan-wrapper -->
+
+  <button
+    type="button"
+    id="btn-next-building"
+    class="carousel-arrow arrow-next"
+    (click)="nextBuilding()"
+    [disabled]="!canNavigate()"
+    aria-label="Edificio siguiente"
+  >▶</button>
+
+  </section>
+
+  <!-- Indicador de edificios -->
+  @if (buildings().length > 1) {
+    <nav class="building-pager" aria-label="Seleccionar edificio">
+      @for (b of buildings(); track b.id; let i = $index) {
+        <button
+          type="button"
+          class="pager-chip"
+          [id]="'btn-building-' + b.codigo"
+          [class.active]="i === currentBuildingIndex()"
+          [attr.aria-current]="i === currentBuildingIndex() ? 'true' : null"
+          [title]="b.nombre"
+          (click)="selectBuilding(i)"
+        >{{ b.codigo }}</button>
+      }
+    </nav>
+  }
 
   <!-- Help tip -->
   <p class="floor-tip">
     <span class="material-symbols-rounded" style="font-size:16px;">touch_app</span>
-    Haz clic en cualquier aula para ver detalles y más opciones.
+    Haz clic en cualquier aula para ver detalles · usa ◀ ▶ o las flechas del teclado para cambiar de edificio.
   </p>
 
 </div>

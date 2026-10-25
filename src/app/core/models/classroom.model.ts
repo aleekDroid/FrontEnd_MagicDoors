@@ -21,4 +21,13 @@ export interface Classroom {
   col: number;        // 1–4
   currentSession?: ClassSession;
   capacity: number;
+  piso: number;
+
+  // ── Multi-edificio (Fase 2) ──
+  edificioId: string;
+  edificioNombre: string;   // e.g. "Edificio K"
+  edificioCodigo: string;   // e.g. "K"
+
+  // true → aula con cerradura real; false → apertura simulada
+  tieneHardwareFisico: boolean;
 }

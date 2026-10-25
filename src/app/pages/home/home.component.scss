@@ -92,6 +92,172 @@ $door-color:    #1D3F66;
     background-size: 24px 24px;
     pointer-events: none;
   }
+
+  transition: filter 220ms ease, opacity 220ms ease;
+
+  // Mientras se cargan las aulas del siguiente edificio
+  &.is-switching {
+    filter: saturate(0.6);
+    opacity: 0.75;
+    cursor: progress;
+  }
+}
+
+// ─── Building Carousel ──────────────────────────────────────────────────────────
+$slide-distance: 72px;
+$slide-duration: 420ms;
+$slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
+
+.building-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.carousel-viewport {
+  position: relative;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Flechas laterales ◀ ▶ (glassmorphism)
+.carousel-arrow {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: $wall-color;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba($wall-color, 0.18);
+  box-shadow:
+    0 4px 14px rgba(24, 59, 78, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 180ms $slide-ease,
+    box-shadow 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+
+  // Compensa visualmente el triángulo para centrarlo ópticamente
+  &.arrow-prev { padding-right: 3px; }
+  &.arrow-next { padding-left: 3px; }
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--color-amber-dark, #B9822F);
+    box-shadow:
+      0 0 0 3px rgba(221, 168, 83, 0.35),
+      0 8px 22px rgba(221, 168, 83, 0.3);
+  }
+  &.arrow-prev:hover:not(:disabled) { transform: translateX(-3px) scale(1.06); }
+  &.arrow-next:hover:not(:disabled) { transform: translateX(3px) scale(1.06); }
+
+  &:active:not(:disabled) { transform: scale(0.94); }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-amber, #DDA853);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+// Transición de entrada del plano al cambiar de edificio
+.floor-plan {
+  &.slide-next { animation: slideInFromRight $slide-duration $slide-ease both; }
+  &.slide-prev { animation: slideInFromLeft  $slide-duration $slide-ease both; }
+}
+
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX($slide-distance) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes slideInFromLeft {
+  from { opacity: 0; transform: translateX(-$slide-distance) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+// Indicador de edificios (chips con el código)
+.building-pager {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.pager-chip {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba($wall-color, 0.2);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 220ms $slide-ease;
+
+  &:hover:not(.active) {
+    border-color: rgba(221, 168, 83, 0.6);
+    color: $wall-color;
+  }
+
+  &.active {
+    min-width: 56px;
+    background: $wall-color;
+    border-color: $wall-color;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(29, 63, 102, 0.25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-amber, #DDA853);
+    outline-offset: 2px;
+  }
+}
+
+// Estados vacíos / error
+.carousel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+  text-align: center;
+
+  .material-symbols-rounded {
+    font-size: 40px;
+    color: rgba($wall-color, 0.35);
+  }
+
+  p { font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor-plan.slide-next,
+  .floor-plan.slide-prev { animation: none; }
+  .carousel-arrow,
+  .pager-chip { transition: none; }
 }
 
 // ─── Blueprint decorations ────────────────────────────────────────────────────
@@ -387,6 +553,18 @@ $door-color:    #1D3F66;
   pointer-events: none;
 }
 
+// ─── Hardware físico badge ────────────────────────────────────────────────────
+.hw-badge {
+  position: absolute;
+  bottom: 5px;
+  right: 6px;
+  font-size: 14px;
+  color: var(--color-amber-dark, #B9822F);
+  opacity: 0.85;
+  pointer-events: auto;
+  z-index: 4;
+}
+
 // ─── Session hint ─────────────────────────────────────────────────────────────
 .room-session-hint {
   position: absolute;
@@ -488,4 +666,7 @@ $door-color:    #1D3F66;
   .classroom-module { width: 100px; height: 85px; }
   .furniture.seats .seat-row { gap: 2px; span { width: 8px; height: 6px; } }
   .status-legend { flex-wrap: wrap; gap: var(--space-3); }
+  .building-carousel { gap: var(--space-2); }
+  .carousel-arrow { width: 40px; height: 40px; font-size: 0.85rem; }
+  .carousel-viewport { min-height: 280px; }
 }
