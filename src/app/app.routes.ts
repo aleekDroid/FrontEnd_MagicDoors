@@ -27,6 +27,12 @@ export const routes: Routes = [
           import('./pages/personnel/personnel.component').then(m => m.PersonnelComponent),
       },
       {
+        path: 'edificios',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./pages/buildings/buildings.component').then(m => m.BuildingsComponent),
+      },
+      {
         path: 'materias',
         loadComponent: () =>
           import('./pages/subjects/subjects.component').then(m => m.SubjectsComponent),

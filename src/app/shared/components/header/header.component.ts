@@ -58,6 +58,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   navItems: NavItem[] = [
     { label: 'Panel de Aulas', route: '/home',     icon: 'grid_view'             },
     { label: 'Horarios',       route: '/horarios', icon: 'calendar_month'        },
+    { label: 'Edificios',      route: '/edificios',icon: 'domain', adminOnly: true },
     { label: 'Personal',       route: '/personal', icon: 'badge',  adminOnly: true },
     { label: 'Materias',       route: '/materias', icon: 'menu_book'             },
     { label: 'Grupos',         route: '/grupos',   icon: 'groups'                },
