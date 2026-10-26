@@ -29,8 +29,8 @@
     </div>
   </div>
 
-  <!-- ── Carrusel 3D Coverflow de edificios ── -->
-  <section class="building-carousel" aria-label="Carrusel 3D de edificios">
+  <!-- ── Carrusel de edificios ── -->
+  <section class="building-carousel" aria-label="Carrusel de edificios">
 
     <!-- Chevron Left Arrow Button -->
     <button
@@ -44,64 +44,54 @@
       <span class="material-symbols-rounded">chevron_left</span>
     </button>
 
-    <!-- Stage 3D Coverflow Container -->
-    <div class="coverflow-stage" [class.is-switching]="switching()">
+    <!-- Floor plan wrapper -->
+    <div class="floor-plan-wrapper" [class.is-switching]="switching()">
 
-      @if (buildingsError()) {
-        <div class="carousel-empty">
-          <span class="material-symbols-rounded">cloud_off</span>
-          <p>{{ buildingsError() }}</p>
+      <!-- Blueprint background decorations -->
+      <div class="blueprint-bg" aria-hidden="true">
+        <div class="compass">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+            <path d="M20 4v32M4 20h32" stroke="currentColor" stroke-width="0.8"/>
+            <path d="M20 4l-3 8h6L20 4z" fill="currentColor" opacity="0.6"/>
+            <text x="20" y="10" text-anchor="middle" font-size="5" fill="currentColor" opacity="0.6" dy="0">N</text>
+          </svg>
         </div>
-      } @else if (!loading() && buildings().length === 0) {
-        <div class="carousel-empty">
-          <span class="material-symbols-rounded">domain_disabled</span>
-          <p>No hay edificios registrados.</p>
-        </div>
-      }
-
-      <!-- 1. PREVIOUS BUILDING CARD (3D Perspective Left) -->
-      @if (prevBuildingItem(); as prevB) {
-        <div
-          class="coverflow-card card-prev"
-          (click)="prevBuilding()"
-          title="Ver {{ prevB.nombre }}"
-        >
-          <div class="preview-badge">
-            <span class="material-symbols-rounded">domain</span>
-            <h3>{{ prevB.nombre }}</h3>
-            <span class="sub-label">{{ prevB.totalAulas }} Aulas</span>
+        <div class="scale-bar">
+          <span>0</span>
+          <div class="scale-line">
+            <div class="scale-seg"></div>
+            <div class="scale-seg filled"></div>
+            <div class="scale-seg"></div>
+            <div class="scale-seg filled"></div>
           </div>
-          <div class="mini-blueprint-ghost"></div>
+          <span>20m</span>
         </div>
-      }
+      </div>
 
-      <!-- 2. ACTIVE BUILDING CARD (Center Focus Full Floor Plan) -->
-      @if (currentBuilding(); as building) {
-        <div class="coverflow-card card-active">
-          <div class="floor-plan-container">
-            <!-- Blueprint grid decoration -->
-            <div class="blueprint-bg" aria-hidden="true">
-              <div class="compass">
-                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
-                  <path d="M20 4v32M4 20h32" stroke="currentColor" stroke-width="0.8"/>
-                  <path d="M20 4l-3 8h6L20 4z" fill="currentColor" opacity="0.6"/>
-                  <text x="20" y="10" text-anchor="middle" font-size="5" fill="currentColor" opacity="0.6" dy="0">N</text>
-                </svg>
-              </div>
-              <div class="scale-bar">
-                <span>0</span>
-                <div class="scale-line">
-                  <div class="scale-seg"></div>
-                  <div class="scale-seg filled"></div>
-                  <div class="scale-seg"></div>
-                  <div class="scale-seg filled"></div>
-                </div>
-                <span>20m</span>
-              </div>
-            </div>
+      <div class="carousel-viewport">
 
-            <!-- Building Title Banner -->
+        @if (buildingsError()) {
+          <div class="carousel-empty">
+            <span class="material-symbols-rounded">cloud_off</span>
+            <p>{{ buildingsError() }}</p>
+          </div>
+        } @else if (!loading() && buildings().length === 0) {
+          <div class="carousel-empty">
+            <span class="material-symbols-rounded">domain_disabled</span>
+            <p>No hay edificios registrados.</p>
+          </div>
+        }
+
+        @for (building of currentBuildingView(); track building.id) {
+          <!-- Floor plan (se recrea al cambiar de edificio → animación de entrada) -->
+          <div
+            class="floor-plan"
+            [class.slide-next]="slideDirection() === 'next'"
+            [class.slide-prev]="slideDirection() === 'prev'"
+          >
+
+            <!-- Building label -->
             <div class="building-label">
               <span class="building-title">EDIFICIO "{{ building.codigo | uppercase }}"</span>
               <span class="building-subtitle">{{ building.pisos }} {{ building.pisos === 1 ? 'PISO' : 'PISOS' }} · UTEQ</span>
@@ -113,10 +103,11 @@
                 <p>Este edificio aún no tiene aulas registradas.</p>
               </div>
             } @else {
-              <!-- Building Shell Grid -->
+
+              <!-- Outer building shell -->
               <div class="building-shell">
 
-                <!-- Top Row (A) -->
+                <!-- Top row classrooms (A) -->
                 <div class="classroom-row row-top">
                   @for (room of topRow(); track room.id) {
                     <div class="classroom-slot">
@@ -170,7 +161,7 @@
                   </div>
                 </div>
 
-                <!-- Bottom Row (B) -->
+                <!-- Bottom row classrooms (B) -->
                 <div class="classroom-row row-bottom">
                   @for (room of bottomRow(); track room.id) {
                     <div class="classroom-slot">
@@ -214,27 +205,11 @@
 
               </div><!-- /building-shell -->
             }
-          </div><!-- /floor-plan-container -->
-        </div><!-- /card-active -->
-      }
 
-      <!-- 3. NEXT BUILDING CARD (3D Perspective Right) -->
-      @if (nextBuildingItem(); as nextB) {
-        <div
-          class="coverflow-card card-next"
-          (click)="nextBuilding()"
-          title="Ver {{ nextB.nombre }}"
-        >
-          <div class="preview-badge">
-            <span class="material-symbols-rounded">domain</span>
-            <h3>{{ nextB.nombre }}</h3>
-            <span class="sub-label">{{ nextB.totalAulas }} Aulas</span>
-          </div>
-          <div class="mini-blueprint-ghost"></div>
-        </div>
-      }
-
-    </div><!-- /coverflow-stage -->
+          </div><!-- /floor-plan -->
+        }
+      </div><!-- /carousel-viewport -->
+    </div><!-- /floor-plan-wrapper -->
 
     <!-- Chevron Right Arrow Button -->
     <button
@@ -250,7 +225,7 @@
 
   </section>
 
-  <!-- Selector de edificios -->
+  <!-- Indicador de edificios -->
   @if (buildings().length > 1) {
     <nav class="building-pager" aria-label="Seleccionar edificio">
       @for (b of buildings(); track b.id; let i = $index) {

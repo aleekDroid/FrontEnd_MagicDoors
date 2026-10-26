@@ -26,18 +26,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   currentBuildingIndex = signal(0);
   currentBuilding      = computed<Building | null>(() => this.buildings()[this.currentBuildingIndex()] ?? null);
 
-  prevBuildingItem     = computed<Building | null>(() => {
-    const list = this.buildings();
-    if (list.length <= 1) return null;
-    const idx = (this.currentBuildingIndex() - 1 + list.length) % list.length;
-    return list[idx] ?? null;
-  });
-
-  nextBuildingItem     = computed<Building | null>(() => {
-    const list = this.buildings();
-    if (list.length <= 1) return null;
-    const idx = (this.currentBuildingIndex() + 1) % list.length;
-    return list[idx] ?? null;
+  /** Lista de 0/1 elementos: al cambiar el id, Angular recrea el nodo y dispara la animación CSS de entrada. */
+  currentBuildingView  = computed(() => {
+    const b = this.currentBuilding();
+    return b ? [b] : [];
   });
 
   slideDirection = signal<SlideDirection>('none');
