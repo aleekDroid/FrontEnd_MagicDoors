@@ -9,8 +9,8 @@ $door-color:    #1D3F66;
 
 // ─── Page Layout ─────────────────────────────────────────────────────────────
 .home-page {
-  padding: var(--space-8);
-  max-width: 1400px;
+  padding: var(--space-6);
+  max-width: 1600px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -71,193 +71,191 @@ $door-color:    #1D3F66;
   &.maintenance { background: var(--color-amber); }
 }
 
-// ─── Floor plan wrapper ───────────────────────────────────────────────────────
-.floor-plan-wrapper {
+// ─── Building Carousel Container ──────────────────────────────────────────────
+.building-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  position: relative;
+  width: 100%;
+  perspective: 1200px;
+}
+
+// Sleek Chevron Arrow Buttons (< and >)
+.carousel-arrow {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(24, 59, 78, 0.18);
+  box-shadow:
+    0 10px 25px rgba(24, 59, 78, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  user-select: none;
+  z-index: 20;
+  transition: all 250ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  .material-symbols-rounded {
+    font-size: 36px;
+    color: var(--color-navy);
+    font-weight: 700;
+    transition: color 200ms ease;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--color-navy);
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 4px rgba(221, 168, 83, 0.35),
+      0 12px 30px rgba(24, 59, 78, 0.25);
+
+    .material-symbols-rounded {
+      color: #ffffff;
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+// ─── 3D Coverflow Stage ───────────────────────────────────────────────────────
+.coverflow-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  perspective: 1400px;
+  min-height: 480px;
+  width: 100%;
+}
+
+.coverflow-card {
+  transition: all 500ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  border-radius: var(--radius-xl);
+
+  // Active Central Card
+  &.card-active {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 1280px;
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+
+  // Side Preview Cards (Coverflow 3D Perspective)
+  &.card-prev,
+  &.card-next {
+    position: absolute;
+    top: 50%;
+    width: 180px;
+    height: 320px;
+    margin-top: -160px;
+    background: #EDE8D8;
+    border: 1px solid rgba(24, 59, 78, 0.22);
+    border-radius: var(--radius-xl);
+    padding: var(--space-4);
+    box-shadow: 0 15px 35px rgba(24, 59, 78, 0.18);
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 5;
+
+    &:hover {
+      opacity: 0.85;
+      border-color: var(--color-amber);
+    }
+  }
+
+  &.card-prev {
+    left: 0;
+    transform: translate3d(-35%, -50%, -140px) rotateY(26deg) scale(0.82);
+    opacity: 0.65;
+  }
+
+  &.card-next {
+    right: 0;
+    transform: translate3d(35%, -50%, -140px) rotateY(-26deg) scale(0.82);
+    opacity: 0.65;
+  }
+}
+
+.preview-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-navy);
+
+  .material-symbols-rounded {
+    font-size: 48px;
+    color: var(--color-blue);
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .sub-label {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+}
+
+.mini-blueprint-ghost {
+  margin-top: var(--space-4);
+  width: 80%;
+  height: 80px;
+  border: 2px dashed rgba(24, 59, 78, 0.25);
+  border-radius: 4px;
+  background: rgba(24, 59, 78, 0.04);
+}
+
+// ─── Expanded Floor Plan Container ───────────────────────────────────────────
+.floor-plan-container {
   position: relative;
   background:
-    radial-gradient(circle at 50% 50%, rgba(39,84,138,0.03) 0%, transparent 70%),
+    radial-gradient(circle at 50% 50%, rgba(39, 84, 138, 0.03) 0%, transparent 70%),
     #EDE8D8;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: 48px 48px 56px;
-  box-shadow: var(--shadow-md);
+  padding: 28px 36px 36px;
+  box-shadow: 0 16px 40px rgba(24, 59, 78, 0.12);
   overflow: hidden;
+  width: 100%;
 
   // Blueprint dot-grid pattern
   &::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(circle, rgba(24,59,78,0.12) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgba(24, 59, 78, 0.12) 1px, transparent 1px);
     background-size: 24px 24px;
     pointer-events: none;
   }
-
-  transition: filter 220ms ease, opacity 220ms ease;
-
-  // Mientras se cargan las aulas del siguiente edificio
-  &.is-switching {
-    filter: saturate(0.6);
-    opacity: 0.75;
-    cursor: progress;
-  }
-}
-
-// ─── Building Carousel ──────────────────────────────────────────────────────────
-$slide-distance: 72px;
-$slide-duration: 420ms;
-$slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
-
-.building-carousel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.carousel-viewport {
-  position: relative;
-  min-height: 360px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-// Flechas laterales ◀ ▶ (glassmorphism)
-.carousel-arrow {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 1.05rem;
-  line-height: 1;
-  color: $wall-color;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  border: 1px solid rgba($wall-color, 0.18);
-  box-shadow:
-    0 4px 14px rgba(24, 59, 78, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  cursor: pointer;
-  user-select: none;
-  transition:
-    transform 180ms $slide-ease,
-    box-shadow 180ms ease,
-    background 180ms ease,
-    color 180ms ease,
-    opacity 180ms ease;
-
-  // Compensa visualmente el triángulo para centrarlo ópticamente
-  &.arrow-prev { padding-right: 3px; }
-  &.arrow-next { padding-left: 3px; }
-
-  &:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.85);
-    color: var(--color-amber-dark, #B9822F);
-    box-shadow:
-      0 0 0 3px rgba(221, 168, 83, 0.35),
-      0 8px 22px rgba(221, 168, 83, 0.3);
-  }
-  &.arrow-prev:hover:not(:disabled) { transform: translateX(-3px) scale(1.06); }
-  &.arrow-next:hover:not(:disabled) { transform: translateX(3px) scale(1.06); }
-
-  &:active:not(:disabled) { transform: scale(0.94); }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-amber, #DDA853);
-    outline-offset: 3px;
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
-}
-
-// Transición de entrada del plano al cambiar de edificio
-.floor-plan {
-  &.slide-next { animation: slideInFromRight $slide-duration $slide-ease both; }
-  &.slide-prev { animation: slideInFromLeft  $slide-duration $slide-ease both; }
-}
-
-@keyframes slideInFromRight {
-  from { opacity: 0; transform: translateX($slide-distance) scale(0.98); }
-  to   { opacity: 1; transform: none; }
-}
-
-@keyframes slideInFromLeft {
-  from { opacity: 0; transform: translateX(-$slide-distance) scale(0.98); }
-  to   { opacity: 1; transform: none; }
-}
-
-// Indicador de edificios (chips con el código)
-.building-pager {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: calc(-1 * var(--space-2));
-}
-
-.pager-chip {
-  min-width: 34px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgba($wall-color, 0.2);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all 220ms $slide-ease;
-
-  &:hover:not(.active) {
-    border-color: rgba(221, 168, 83, 0.6);
-    color: $wall-color;
-  }
-
-  &.active {
-    min-width: 56px;
-    background: $wall-color;
-    border-color: $wall-color;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(29, 63, 102, 0.25);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-amber, #DDA853);
-    outline-offset: 2px;
-  }
-}
-
-// Estados vacíos / error
-.carousel-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-8);
-  color: var(--color-text-muted);
-  text-align: center;
-
-  .material-symbols-rounded {
-    font-size: 40px;
-    color: rgba($wall-color, 0.35);
-  }
-
-  p { font-size: 0.9rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .floor-plan.slide-next,
-  .floor-plan.slide-prev { animation: none; }
-  .carousel-arrow,
-  .pager-chip { transition: none; }
 }
 
 // ─── Blueprint decorations ────────────────────────────────────────────────────
@@ -303,26 +301,19 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   &.filled { background: currentColor; }
 }
 
-// ─── Floor Plan ───────────────────────────────────────────────────────────────
-.floor-plan {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-}
-
+// ─── Floor Plan Shell and Modules ─────────────────────────────────────────────
 .building-label {
-  align-self: flex-start;
-  margin-bottom: var(--space-3);
-  padding: 4px 12px;
-  border: 1px solid rgba(24,59,78,0.2);
-  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  padding: 4px 14px;
+  border: 1px solid rgba(24, 59, 78, 0.2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.4);
 
   .building-title {
     display: block;
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.15em;
     color: var(--color-navy);
@@ -330,27 +321,27 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 
   .building-subtitle {
     display: block;
-    font-size: 0.58rem;
+    font-size: 0.62rem;
     letter-spacing: 0.12em;
     color: var(--color-text-muted);
     margin-top: 1px;
   }
 }
 
-// ─── Building shell ───────────────────────────────────────────────────────────
 .building-shell {
   border: $wall-width solid $wall-color;
   border-radius: 2px;
   padding: 0;
   position: relative;
   background: $hallway-color;
-  box-shadow: 4px 4px 0 rgba(24,59,78,0.15), 6px 6px 14px rgba(24,59,78,0.1);
+  box-shadow: 4px 4px 0 rgba(24, 59, 78, 0.15), 6px 6px 14px rgba(24, 59, 78, 0.1);
+  width: 100%;
 }
 
-// ─── Classroom rows ───────────────────────────────────────────────────────────
 .classroom-row {
   display: flex;
   gap: 0;
+  width: 100%;
 
   &.row-top {
     border-bottom: $wall-width solid $wall-color;
@@ -361,32 +352,30 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .classroom-slot {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
 
-  // Vertical wall between rooms
   & + & .classroom-module {
     border-left: $wall-width solid $wall-color;
   }
 }
 
-// ─── Classroom module ─────────────────────────────────────────────────────────
 .classroom-module {
-  width: 150px;
-  height: 120px;
+  width: 100%;
+  min-width: 140px;
+  height: 135px;
   background: $room-bg;
   position: relative;
   cursor: pointer;
   transition: filter var(--transition-base), box-shadow var(--transition-base);
   overflow: visible;
 
-  // Vertical separator
   border-right: $wall-width solid $wall-color;
   &:last-child { border-right: none; }
 
-  // Status variants
   &.status-inactive {
     background: $room-inactive;
     filter: brightness(0.88);
@@ -394,23 +383,13 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 
   &.status-maintenance {
     background: $room-maint;
-    &::after {
-      content: '⚠';
-      position: absolute;
-      top: 6px;
-      right: 8px;
-      font-size: 10px;
-      color: var(--color-amber-dark);
-      opacity: 0.8;
-    }
   }
 
-  // Hover effect — golden glow
   &:hover {
     filter: brightness(1.04);
     box-shadow:
-      inset 0 0 0 2px rgba(221,168,83,0.6),
-      0 0 20px rgba(221,168,83,0.25);
+      inset 0 0 0 2px rgba(221, 168, 83, 0.6),
+      0 0 20px rgba(221, 168, 83, 0.25);
     z-index: 2;
 
     .room-interior .furniture { opacity: 0.5; }
@@ -419,19 +398,17 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   &:active { filter: brightness(0.97); }
 }
 
-// ─── Door ─────────────────────────────────────────────────────────────────────
 .door {
   position: absolute;
   z-index: 3;
 }
 
-// Bottom door (top-row rooms face hallway below)
 .door-bottom {
   bottom: -$wall-width;
   left: 28%;
   width: 44px;
   height: $wall-width;
-  background: $hallway-color; // Erases wall to create opening
+  background: $hallway-color;
   z-index: 5;
 
   .door-swing {
@@ -448,7 +425,6 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// Top door (bottom-row rooms face hallway above)
 .door-top {
   top: -$wall-width;
   left: 28%;
@@ -470,7 +446,6 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ─── Room interior elements ───────────────────────────────────────────────────
 .room-interior {
   position: absolute;
   inset: 6px;
@@ -486,8 +461,8 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   transition: opacity var(--transition-base);
 
   &.desk {
-    width: 38px;
-    height: 12px;
+    width: 42px;
+    height: 14px;
     border: 1.5px solid $wall-color;
     border-radius: 1px;
     background: rgba($wall-color, 0.08);
@@ -498,16 +473,16 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   &.seats {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin-top: 3px;
+    gap: 3px;
+    margin-top: 4px;
 
     .seat-row {
       display: flex;
-      gap: 3px;
+      gap: 4px;
 
       span {
-        width: 10px;
-        height: 8px;
+        width: 12px;
+        height: 9px;
         border: 1px solid $wall-color;
         border-radius: 1px;
         display: block;
@@ -516,59 +491,49 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ─── Room status dot ─────────────────────────────────────────────────────────
 .room-status-dot {
   position: absolute;
-  top: 4px;
-  left: 6px;
-  width: 7px;
-  height: 7px;
+  top: 6px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 
   &.dot-active {
     background: var(--color-success);
     box-shadow: 0 0 0 2px rgba(46,125,82,0.25);
-    animation: pulse 2.5s ease-in-out infinite;
   }
 
   &.dot-inactive    { background: var(--color-text-muted); }
   &.dot-maintenance { background: var(--color-amber); }
 }
 
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(46,125,82,0.25); }
-  50%       { box-shadow: 0 0 0 5px rgba(46,125,82,0.08); }
-}
-
-// ─── Room ID (architectural number tag) ──────────────────────────────────────
 .room-id {
   position: absolute;
-  top: 4px;
-  right: 6px;
+  top: 6px;
+  right: 8px;
   font-family: var(--font-display);
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 700;
   color: rgba($wall-color, 0.6);
   letter-spacing: 0.05em;
   pointer-events: none;
 }
 
-// ─── Hardware físico badge ────────────────────────────────────────────────────
 .hw-badge {
   position: absolute;
-  bottom: 5px;
-  right: 6px;
-  font-size: 14px;
+  bottom: 6px;
+  right: 8px;
+  font-size: 16px;
   color: var(--color-amber-dark, #B9822F);
   opacity: 0.85;
   pointer-events: auto;
   z-index: 4;
 }
 
-// ─── Session hint ─────────────────────────────────────────────────────────────
 .room-session-hint {
   position: absolute;
-  bottom: 7px;
+  bottom: 8px;
   left: 0;
   right: 0;
   text-align: center;
@@ -576,11 +541,11 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 
   span {
     display: inline-block;
-    background: rgba(39,84,138,0.12);
+    background: rgba(39, 84, 138, 0.12);
     color: var(--color-blue-dark);
-    font-size: 0.62rem;
+    font-size: 0.65rem;
     font-weight: 600;
-    padding: 1px 6px;
+    padding: 1px 8px;
     border-radius: 2px;
     letter-spacing: 0.02em;
     max-width: 90%;
@@ -590,9 +555,8 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ─── Room label (below/above module) ─────────────────────────────────────────
 .room-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   font-family: var(--font-display);
   color: var(--color-text-secondary);
@@ -601,10 +565,9 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
 }
 
-// ─── Hallway ──────────────────────────────────────────────────────────────────
 .hallway {
   background: $hallway-color;
-  height: 56px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -616,7 +579,7 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 
 .hallway-label {
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.25em;
   color: rgba($wall-color, 0.45);
@@ -641,7 +604,41 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   font-size: 14px;
 }
 
-// ─── Tip ──────────────────────────────────────────────────────────────────────
+.building-pager {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.pager-chip {
+  min-width: 36px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba($wall-color, 0.2);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 220ms ease;
+
+  &:hover:not(.active) {
+    border-color: rgba(221, 168, 83, 0.6);
+    color: $wall-color;
+  }
+
+  &.active {
+    min-width: 60px;
+    background: $wall-color;
+    border-color: $wall-color;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(29, 63, 102, 0.25);
+  }
+}
+
 .floor-tip {
   display: flex;
   align-items: center;
@@ -649,24 +646,36 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   justify-content: center;
   font-size: 0.82rem;
   color: var(--color-text-muted);
-  margin-top: -var(--space-2);
 
   .material-symbols-rounded { color: var(--color-amber); }
 }
 
-// ─── Responsive ──────────────────────────────────────────────────────────────
-@media (max-width: 1100px) {
-  .classroom-module { width: 120px; height: 100px; }
-  .furniture.desk { width: 32px; }
+.carousel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+  text-align: center;
+
+  .material-symbols-rounded {
+    font-size: 40px;
+    color: rgba($wall-color, 0.35);
+  }
+
+  p { font-size: 0.9rem; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
+  .coverflow-card.card-prev,
+  .coverflow-card.card-next { display: none; }
+  .classroom-module { min-width: 110px; height: 110px; }
+}
+
+@media (max-width: 800px) {
   .home-page { padding: var(--space-4); }
-  .floor-plan-wrapper { padding: 24px 16px 36px; overflow-x: auto; }
-  .classroom-module { width: 100px; height: 85px; }
-  .furniture.seats .seat-row { gap: 2px; span { width: 8px; height: 6px; } }
-  .status-legend { flex-wrap: wrap; gap: var(--space-3); }
-  .building-carousel { gap: var(--space-2); }
-  .carousel-arrow { width: 40px; height: 40px; font-size: 0.85rem; }
-  .carousel-viewport { min-height: 280px; }
+  .floor-plan-container { padding: 16px 12px; }
+  .carousel-arrow { width: 44px; height: 44px; }
+  .carousel-arrow .material-symbols-rounded { font-size: 28px; }
 }

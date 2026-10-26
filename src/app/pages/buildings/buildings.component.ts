@@ -21,7 +21,7 @@ export class BuildingsComponent implements OnInit {
   saveLoading = signal(false);
   errorMessage = signal<string | null>(null);
 
-  formData: Partial<Building> = this.emptyForm();
+  formData: Partial<Building> & { numAulas?: number } = this.emptyForm();
 
   filtered = computed(() => {
     const q = this.searchQuery().toLowerCase();
@@ -40,12 +40,13 @@ export class BuildingsComponent implements OnInit {
     this.service.getAll(true).subscribe(() => this.loading.set(false));
   }
 
-  private emptyForm(): Partial<Building> {
+  private emptyForm(): Partial<Building> & { numAulas?: number } {
     return {
       nombre: '',
       codigo: '',
       direccion: '',
       pisos: 1,
+      numAulas: 6,
       activo: true,
     };
   }
@@ -59,7 +60,10 @@ export class BuildingsComponent implements OnInit {
 
   openEdit(item: Building): void {
     this.editingItem.set(item);
-    this.formData = { ...item };
+    this.formData = {
+      ...item,
+      numAulas: item.numAulas ?? item.totalAulas ?? 6,
+    };
     this.errorMessage.set(null);
     this.showModal.set(true);
   }

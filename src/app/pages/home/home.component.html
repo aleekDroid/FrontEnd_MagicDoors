@@ -1,5 +1,4 @@
 <!-- src/app/pages/home/home.component.html -->
-<!-- ── Page wrapper ──────────────────────────────────────────────────────── -->
 <div class="home-page">
 
   <!-- Header bar -->
@@ -30,220 +29,228 @@
     </div>
   </div>
 
-  <!-- ── Carrusel de edificios ── -->
-  <section class="building-carousel" aria-label="Carrusel de edificios">
+  <!-- ── Carrusel 3D Coverflow de edificios ── -->
+  <section class="building-carousel" aria-label="Carrusel 3D de edificios">
 
-  <button
-    type="button"
-    id="btn-prev-building"
-    class="carousel-arrow arrow-prev"
-    (click)="prevBuilding()"
-    [disabled]="!canNavigate()"
-    aria-label="Edificio anterior"
-  >◀</button>
-
-  <!-- Floor plan container -->
-  <div class="floor-plan-wrapper" [class.is-switching]="switching()">
-
-    <!-- Blueprint background decorations -->
-    <div class="blueprint-bg" aria-hidden="true">
-      <div class="compass">
-        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
-          <path d="M20 4v32M4 20h32" stroke="currentColor" stroke-width="0.8"/>
-          <path d="M20 4l-3 8h6L20 4z" fill="currentColor" opacity="0.6"/>
-          <text x="20" y="10" text-anchor="middle" font-size="5" fill="currentColor" opacity="0.6" dy="0">N</text>
-        </svg>
-      </div>
-      <div class="scale-bar">
-        <span>0</span>
-        <div class="scale-line">
-          <div class="scale-seg"></div>
-          <div class="scale-seg filled"></div>
-          <div class="scale-seg"></div>
-          <div class="scale-seg filled"></div>
-        </div>
-        <span>20m</span>
-      </div>
-    </div>
-
-    <div class="carousel-viewport">
-
-    @if (buildingsError()) {
-      <div class="carousel-empty">
-        <span class="material-symbols-rounded">cloud_off</span>
-        <p>{{ buildingsError() }}</p>
-      </div>
-    } @else if (!loading() && buildings().length === 0) {
-      <div class="carousel-empty">
-        <span class="material-symbols-rounded">domain_disabled</span>
-        <p>No hay edificios registrados.</p>
-      </div>
-    }
-
-    @for (building of currentBuildingView(); track building.id) {
-    <!-- Floor plan (se recrea al cambiar de edificio → animación de entrada) -->
-    <div
-      class="floor-plan"
-      [class.slide-next]="slideDirection() === 'next'"
-      [class.slide-prev]="slideDirection() === 'prev'"
+    <!-- Chevron Left Arrow Button -->
+    <button
+      type="button"
+      id="btn-prev-building"
+      class="carousel-arrow arrow-prev"
+      (click)="prevBuilding()"
+      [disabled]="!canNavigate()"
+      aria-label="Edificio anterior"
     >
+      <span class="material-symbols-rounded">chevron_left</span>
+    </button>
 
-      <!-- Building label -->
-      <div class="building-label">
-        <span class="building-title">EDIFICIO "{{ building.codigo | uppercase }}"</span>
-        <span class="building-subtitle">{{ building.pisos }} {{ building.pisos === 1 ? 'PISO' : 'PISOS' }} · UTEQ</span>
-      </div>
+    <!-- Stage 3D Coverflow Container -->
+    <div class="coverflow-stage" [class.is-switching]="switching()">
 
-      @if (classrooms().length === 0) {
+      @if (buildingsError()) {
         <div class="carousel-empty">
-          <span class="material-symbols-rounded">meeting_room</span>
-          <p>Este edificio aún no tiene aulas registradas.</p>
+          <span class="material-symbols-rounded">cloud_off</span>
+          <p>{{ buildingsError() }}</p>
         </div>
-      } @else {
-
-      <!-- Outer building shell -->
-      <div class="building-shell">
-
-        <!-- Top row classrooms (A) -->
-        <div class="classroom-row row-top">
-          @for (room of topRow(); track room.id) {
-            <div class="classroom-slot">
-              <div
-                class="classroom-module"
-                [class]="'status-' + room.status"
-                [class.top-room]="true"
-                (click)="selectClassroom(room)"
-                [title]="room.label"
-              >
-                <!-- Room interior elements -->
-                <div class="room-interior">
-                  <!-- Teacher's desk -->
-                  <div class="furniture desk" aria-hidden="true"></div>
-                  <!-- Student seats grid -->
-                  <div class="furniture seats" aria-hidden="true">
-                    <div class="seat-row">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="seat-row">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="seat-row">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                  </div>
-                  <!-- Status indicator -->
-                  <div class="room-status-dot" [class]="'dot-' + room.status"></div>
-                </div>
-
-                <!-- Door on bottom wall (facing hallway) -->
-                <div class="door door-bottom">
-                  <div class="door-swing"></div>
-                </div>
-
-                <!-- Room ID tag (architectural) -->
-                <div class="room-id">{{ room.name }}</div>
-
-                @if (room.tieneHardwareFisico) {
-                  <span class="hw-badge material-symbols-rounded" title="Cerradura física conectada">memory</span>
-                }
-
-                <!-- Active class mini-info -->
-                @if (room.status === 'active' && room.currentSession) {
-                  <div class="room-session-hint">
-                    <span>{{ room.currentSession.subject }}</span>
-                  </div>
-                }
-              </div>
-              <!-- Label below module -->
-              <div class="room-label">{{ room.label }}</div>
-            </div>
-          }
+      } @else if (!loading() && buildings().length === 0) {
+        <div class="carousel-empty">
+          <span class="material-symbols-rounded">domain_disabled</span>
+          <p>No hay edificios registrados.</p>
         </div>
-
-        <!-- Hallway -->
-        <div class="hallway">
-          <div class="hallway-label">
-            <span>P A S I L L O</span>
-          </div>
-          <div class="hallway-arrows" aria-hidden="true">
-            <div class="arrow-line"></div>
-            <span class="material-symbols-rounded arrow-icon">arrow_forward</span>
-            <div class="arrow-line"></div>
-          </div>
-        </div>
-
-        <!-- Bottom row classrooms (B) -->
-        <div class="classroom-row row-bottom">
-          @for (room of bottomRow(); track room.id) {
-            <div class="classroom-slot">
-              <!-- Label above module for bottom row -->
-              <div class="room-label">{{ room.label }}</div>
-              <div
-                class="classroom-module"
-                [class]="'status-' + room.status"
-                [class.bottom-room]="true"
-                (click)="selectClassroom(room)"
-                [title]="room.label"
-              >
-                <!-- Door on top wall (facing hallway) -->
-                <div class="door door-top">
-                  <div class="door-swing swing-top"></div>
-                </div>
-
-                <!-- Room interior elements -->
-                <div class="room-interior">
-                  <div class="furniture desk" aria-hidden="true"></div>
-                  <div class="furniture seats" aria-hidden="true">
-                    <div class="seat-row">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="seat-row">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="seat-row">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                  </div>
-                  <div class="room-status-dot" [class]="'dot-' + room.status"></div>
-                </div>
-
-                <div class="room-id">{{ room.name }}</div>
-
-                @if (room.tieneHardwareFisico) {
-                  <span class="hw-badge material-symbols-rounded" title="Cerradura física conectada">memory</span>
-                }
-
-                @if (room.status === 'active' && room.currentSession) {
-                  <div class="room-session-hint">
-                    <span>{{ room.currentSession.subject }}</span>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </div>
-
-      </div><!-- /building-shell -->
       }
 
-    </div><!-- /floor-plan -->
-    }
-    </div><!-- /carousel-viewport -->
-  </div><!-- /floor-plan-wrapper -->
+      <!-- 1. PREVIOUS BUILDING CARD (3D Perspective Left) -->
+      @if (prevBuildingItem(); as prevB) {
+        <div
+          class="coverflow-card card-prev"
+          (click)="prevBuilding()"
+          title="Ver {{ prevB.nombre }}"
+        >
+          <div class="preview-badge">
+            <span class="material-symbols-rounded">domain</span>
+            <h3>{{ prevB.nombre }}</h3>
+            <span class="sub-label">{{ prevB.totalAulas }} Aulas</span>
+          </div>
+          <div class="mini-blueprint-ghost"></div>
+        </div>
+      }
 
-  <button
-    type="button"
-    id="btn-next-building"
-    class="carousel-arrow arrow-next"
-    (click)="nextBuilding()"
-    [disabled]="!canNavigate()"
-    aria-label="Edificio siguiente"
-  >▶</button>
+      <!-- 2. ACTIVE BUILDING CARD (Center Focus Full Floor Plan) -->
+      @if (currentBuilding(); as building) {
+        <div class="coverflow-card card-active">
+          <div class="floor-plan-container">
+            <!-- Blueprint grid decoration -->
+            <div class="blueprint-bg" aria-hidden="true">
+              <div class="compass">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+                  <path d="M20 4v32M4 20h32" stroke="currentColor" stroke-width="0.8"/>
+                  <path d="M20 4l-3 8h6L20 4z" fill="currentColor" opacity="0.6"/>
+                  <text x="20" y="10" text-anchor="middle" font-size="5" fill="currentColor" opacity="0.6" dy="0">N</text>
+                </svg>
+              </div>
+              <div class="scale-bar">
+                <span>0</span>
+                <div class="scale-line">
+                  <div class="scale-seg"></div>
+                  <div class="scale-seg filled"></div>
+                  <div class="scale-seg"></div>
+                  <div class="scale-seg filled"></div>
+                </div>
+                <span>20m</span>
+              </div>
+            </div>
+
+            <!-- Building Title Banner -->
+            <div class="building-label">
+              <span class="building-title">EDIFICIO "{{ building.codigo | uppercase }}"</span>
+              <span class="building-subtitle">{{ building.pisos }} {{ building.pisos === 1 ? 'PISO' : 'PISOS' }} · UTEQ</span>
+            </div>
+
+            @if (classrooms().length === 0) {
+              <div class="carousel-empty">
+                <span class="material-symbols-rounded">meeting_room</span>
+                <p>Este edificio aún no tiene aulas registradas.</p>
+              </div>
+            } @else {
+              <!-- Building Shell Grid -->
+              <div class="building-shell">
+
+                <!-- Top Row (A) -->
+                <div class="classroom-row row-top">
+                  @for (room of topRow(); track room.id) {
+                    <div class="classroom-slot">
+                      <div
+                        class="classroom-module"
+                        [class]="'status-' + room.status"
+                        [class.top-room]="true"
+                        (click)="selectClassroom(room)"
+                        [title]="room.label"
+                      >
+                        <div class="room-interior">
+                          <div class="furniture desk" aria-hidden="true"></div>
+                          <div class="furniture seats" aria-hidden="true">
+                            <div class="seat-row"><span></span><span></span><span></span><span></span></div>
+                            <div class="seat-row"><span></span><span></span><span></span><span></span></div>
+                            <div class="seat-row"><span></span><span></span><span></span><span></span></div>
+                          </div>
+                          <div class="room-status-dot" [class]="'dot-' + room.status"></div>
+                        </div>
+
+                        <div class="door door-bottom">
+                          <div class="door-swing"></div>
+                        </div>
+
+                        <div class="room-id">{{ room.name }}</div>
+
+                        @if (room.tieneHardwareFisico) {
+                          <span class="hw-badge material-symbols-rounded" title="Cerradura física conectada">memory</span>
+                        }
+
+                        @if (room.status === 'active' && room.currentSession) {
+                          <div class="room-session-hint">
+                            <span>{{ room.currentSession.subject }}</span>
+                          </div>
+                        }
+                      </div>
+                      <div class="room-label">{{ room.label }}</div>
+                    </div>
+                  }
+                </div>
+
+                <!-- Hallway -->
+                <div class="hallway">
+                  <div class="hallway-label">
+                    <span>P A S I L L O</span>
+                  </div>
+                  <div class="hallway-arrows" aria-hidden="true">
+                    <div class="arrow-line"></div>
+                    <span class="material-symbols-rounded arrow-icon">arrow_forward</span>
+                    <div class="arrow-line"></div>
+                  </div>
+                </div>
+
+                <!-- Bottom Row (B) -->
+                <div class="classroom-row row-bottom">
+                  @for (room of bottomRow(); track room.id) {
+                    <div class="classroom-slot">
+                      <div class="room-label">{{ room.label }}</div>
+                      <div
+                        class="classroom-module"
+                        [class]="'status-' + room.status"
+                        [class.bottom-room]="true"
+                        (click)="selectClassroom(room)"
+                        [title]="room.label"
+                      >
+                        <div class="door door-top">
+                          <div class="door-swing swing-top"></div>
+                        </div>
+
+                        <div class="room-interior">
+                          <div class="furniture desk" aria-hidden="true"></div>
+                          <div class="furniture seats" aria-hidden="true">
+                            <div class="seat-row"><span></span><span></span><span></span><span></span></div>
+                            <div class="seat-row"><span></span><span></span><span></span><span></span></div>
+                            <div class="seat-row"><span></span><span></span><span></span><span></span></div>
+                          </div>
+                          <div class="room-status-dot" [class]="'dot-' + room.status"></div>
+                        </div>
+
+                        <div class="room-id">{{ room.name }}</div>
+
+                        @if (room.tieneHardwareFisico) {
+                          <span class="hw-badge material-symbols-rounded" title="Cerradura física conectada">memory</span>
+                        }
+
+                        @if (room.status === 'active' && room.currentSession) {
+                          <div class="room-session-hint">
+                            <span>{{ room.currentSession.subject }}</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+
+              </div><!-- /building-shell -->
+            }
+          </div><!-- /floor-plan-container -->
+        </div><!-- /card-active -->
+      }
+
+      <!-- 3. NEXT BUILDING CARD (3D Perspective Right) -->
+      @if (nextBuildingItem(); as nextB) {
+        <div
+          class="coverflow-card card-next"
+          (click)="nextBuilding()"
+          title="Ver {{ nextB.nombre }}"
+        >
+          <div class="preview-badge">
+            <span class="material-symbols-rounded">domain</span>
+            <h3>{{ nextB.nombre }}</h3>
+            <span class="sub-label">{{ nextB.totalAulas }} Aulas</span>
+          </div>
+          <div class="mini-blueprint-ghost"></div>
+        </div>
+      }
+
+    </div><!-- /coverflow-stage -->
+
+    <!-- Chevron Right Arrow Button -->
+    <button
+      type="button"
+      id="btn-next-building"
+      class="carousel-arrow arrow-next"
+      (click)="nextBuilding()"
+      [disabled]="!canNavigate()"
+      aria-label="Edificio siguiente"
+    >
+      <span class="material-symbols-rounded">chevron_right</span>
+    </button>
 
   </section>
 
-  <!-- Indicador de edificios -->
+  <!-- Selector de edificios -->
   @if (buildings().length > 1) {
     <nav class="building-pager" aria-label="Seleccionar edificio">
       @for (b of buildings(); track b.id; let i = $index) {
@@ -260,15 +267,15 @@
     </nav>
   }
 
-  <!-- Help tip -->
+  <!-- Tip -->
   <p class="floor-tip">
     <span class="material-symbols-rounded" style="font-size:16px;">touch_app</span>
-    Haz clic en cualquier aula para ver detalles · usa ◀ ▶ o las flechas del teclado para cambiar de edificio.
+    Haz clic en cualquier aula para ver detalles · usa &lt; &gt; o las flechas del teclado para cambiar de edificio.
   </p>
 
 </div>
 
-<!-- ── Modal ──────────────────────────────────────────────────────────────── -->
+<!-- Modal -->
 @if (selectedClassroom()) {
   <app-classroom-modal
     [classroom]="selectedClassroom()!"

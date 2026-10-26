@@ -25,11 +25,21 @@ export class HomeComponent implements OnInit, OnDestroy {
   buildingsError       = this.buildingService.error;
   currentBuildingIndex = signal(0);
   currentBuilding      = computed<Building | null>(() => this.buildings()[this.currentBuildingIndex()] ?? null);
-  /** Lista de 0/1 elementos: al cambiar el id, Angular recrea el nodo y dispara la animación CSS de entrada. */
-  currentBuildingView  = computed(() => {
-    const b = this.currentBuilding();
-    return b ? [b] : [];
+
+  prevBuildingItem     = computed<Building | null>(() => {
+    const list = this.buildings();
+    if (list.length <= 1) return null;
+    const idx = (this.currentBuildingIndex() - 1 + list.length) % list.length;
+    return list[idx] ?? null;
   });
+
+  nextBuildingItem     = computed<Building | null>(() => {
+    const list = this.buildings();
+    if (list.length <= 1) return null;
+    const idx = (this.currentBuildingIndex() + 1) % list.length;
+    return list[idx] ?? null;
+  });
+
   slideDirection = signal<SlideDirection>('none');
   switching      = signal(false);
   canNavigate    = computed(() => this.buildings().length > 1 && !this.switching());
@@ -58,7 +68,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.goToBuilding(0, 'none');
     });
 
-    // Polling inteligente: getAll() respeta el edificio activo (currentBuildingId).
     this.pollTimer = setInterval(() => {
       if (document.visibilityState === 'visible' && !this.switching() && this.currentBuilding()) {
         this.classroomService.getAll().subscribe();
@@ -88,10 +97,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.goToBuilding(index, index > this.currentBuildingIndex() ? 'next' : 'prev');
   }
 
-  /**
-   * Carga primero las aulas del edificio destino y, al llegar,
-   * cambia el índice → la vista entra animada ya con los datos correctos.
-   */
   private goToBuilding(index: number, direction: SlideDirection): void {
     const target = this.buildings()[index];
     if (!target) return;
@@ -114,7 +119,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Flechas del teclado ← → (desactivadas con el modal abierto). */
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (this.selectedClassroom()) return;

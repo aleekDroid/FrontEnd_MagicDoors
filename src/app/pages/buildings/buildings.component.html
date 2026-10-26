@@ -43,7 +43,7 @@
             <th>Código</th>
             <th>Dirección / Ubicación</th>
             <th>Pisos</th>
-            <th>Aulas Asociadas</th>
+            <th>Aulas Registradas</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -123,17 +123,41 @@
               />
             </div>
             <div class="form-group">
-              <label>Número de pisos</label>
+              <label>Número de pisos (máx. 2)</label>
               <input
                 class="form-control"
                 type="number"
                 name="pisos"
                 [(ngModel)]="formData.pisos"
                 min="1"
+                max="2"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Número de aulas (máx. 10)</label>
+              <input
+                class="form-control"
+                type="number"
+                name="numAulas"
+                [(ngModel)]="formData.numAulas"
+                min="1"
                 max="10"
                 required
               />
             </div>
+            @if (editingItem()) {
+              <div class="form-group">
+                <label>Estado</label>
+                <select class="form-control" name="activo" [(ngModel)]="formData.activo">
+                  <option [ngValue]="true">Activo</option>
+                  <option [ngValue]="false">Inactivo</option>
+                </select>
+              </div>
+            }
           </div>
 
           <div class="form-group">
@@ -145,16 +169,6 @@
               placeholder="Ej. Campus Norte — Zona B"
             />
           </div>
-
-          @if (editingItem()) {
-            <div class="form-group">
-              <label>Estado</label>
-              <select class="form-control" name="activo" [(ngModel)]="formData.activo">
-                <option [ngValue]="true">Activo</option>
-                <option [ngValue]="false">Inactivo</option>
-              </select>
-            </div>
-          }
         </div>
 
         <div class="modal-form-footer">

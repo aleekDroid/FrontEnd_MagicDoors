@@ -1,5 +1,4 @@
 // src/app/core/models/building.model.ts
-// Refleja la respuesta de GET /api/edificios (edificiosController.listar)
 export interface Building {
   id: string;
   nombre: string;      // e.g. "Edificio K"
@@ -8,4 +7,5 @@ export interface Building {
   pisos: number;
   activo: boolean;
   totalAulas: number;
+  numAulas?: number;   // Configurable aulas count (1 a 10)
 }
