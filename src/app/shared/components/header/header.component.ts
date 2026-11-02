@@ -56,6 +56,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private pollInterval?: ReturnType<typeof setInterval>;
 
   navItems: NavItem[] = [
+    { label: 'Dashboard',      route: '/dashboard',icon: 'dashboard'             },
     { label: 'Panel de Aulas', route: '/home',     icon: 'grid_view'             },
     { label: 'Horarios',       route: '/horarios', icon: 'calendar_month'        },
     { label: 'Edificios',      route: '/edificios',icon: 'domain', adminOnly: true },

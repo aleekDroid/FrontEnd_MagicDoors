@@ -1,0 +1,468 @@
+<!-- src/app/pages/dashboard/dashboard.component.html -->
+<div class="dashboard-page">
+
+  <!-- Encabezado -->
+  <header class="dash-header">
+    <div class="dash-title">
+      <h1>Dashboard General</h1>
+      <p>
+        @if (lastUpdated(); as t) {
+          <span class="live-dot" aria-hidden="true"></span>
+          Último reporte: {{ t | date: 'HH:mm:ss' }} · {{ t | date: 'dd/MM/yyyy' }}
+        } @else {
+          Cargando reporte...
+        }
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <!-- Selector de periodo -->
+      <div class="period-selector">
+        <button
+          type="button"
+          class="period-btn"
+          [class.active]="selectedDias() === 7"
+          (click)="changePeriodo(7)"
+        >7 días</button>
+        <button
+          type="button"
+          class="period-btn"
+          [class.active]="selectedDias() === 30"
+          (click)="changePeriodo(30)"
+        >30 días</button>
+      </div>
+
+      <button
+        type="button"
+        id="btn-dashboard-refresh"
+        class="refresh-btn"
+        [class.is-loading]="loading() || analyticsLoading()"
+        [disabled]="loading() || analyticsLoading()"
+        (click)="refresh()"
+        aria-label="Actualizar estadísticas"
+      >
+        <span class="material-symbols-rounded">refresh</span>
+        <span class="refresh-label">{{ (loading() || analyticsLoading()) ? 'Actualizando' : 'Actualizar' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (error() && !stats()) {
+    <section class="dash-error glass-card" role="alert">
+      <span class="material-symbols-rounded">cloud_off</span>
+      <div>
+        <h2>Sin conexión con el servidor</h2>
+        <p>{{ error() }}</p>
+      </div>
+      <button type="button" id="btn-dashboard-retry" class="refresh-btn" (click)="refresh()">
+        <span class="material-symbols-rounded">replay</span>
+        <span class="refresh-label">Reintentar</span>
+      </button>
+    </section>
+  } @else {
+
+    @if (error()) {
+      <div class="dash-warning" role="status">
+        <span class="material-symbols-rounded">warning</span>
+        {{ error() }} Se muestran los últimos datos disponibles.
+      </div>
+    }
+
+    <!-- Tarjetas KPI -->
+    <section class="kpi-grid" aria-label="Indicadores principales">
+      @if (isFirstLoad()) {
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="kpi-card glass-card skeleton" aria-hidden="true">
+            <div class="sk sk-icon"></div>
+            <div class="sk sk-line w-60"></div>
+            <div class="sk sk-value"></div>
+            <div class="sk sk-line w-80"></div>
+          </div>
+        }
+      } @else {
+        @for (card of kpiCards(); track card.id; let i = $index) {
+          <article
+            class="kpi-card glass-card"
+            [id]="card.id"
+            [class]="'tone-' + card.tone"
+            [style.animation-delay.ms]="i * 60"
+          >
+            <div class="kpi-top">
+              <span class="kpi-icon material-symbols-rounded">{{ card.icon }}</span>
+              <span class="kpi-label">{{ card.label }}</span>
+            </div>
+            <div class="kpi-value">{{ card.value }}</div>
+            <div class="kpi-caption">{{ card.caption }}</div>
+            @if (card.progress !== undefined) {
+              <div class="kpi-progress" role="progressbar"
+                   [attr.aria-valuenow]="card.progress" aria-valuemin="0" aria-valuemax="100">
+                <div class="kpi-progress-fill" [style.width.%]="card.progress"></div>
+              </div>
+            }
+          </article>
+        }
+      }
+    </section>
+
+    <!-- Ocupación por Edificio -->
+    <section class="glass-card panel occupancy-panel" aria-labelledby="occupancy-title">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="material-symbols-rounded">bar_chart</span>
+          <h2 id="occupancy-title">Ocupación por Edificio</h2>
+        </div>
+        <a routerLink="/home" class="panel-link" id="link-dashboard-home">
+          Ver panel de aulas
+          <span class="material-symbols-rounded">arrow_forward</span>
+        </a>
+      </div>
+
+      @if (isFirstLoad()) {
+        @for (i of [1, 2, 3]; track i) {
+          <div class="bar-row skeleton" aria-hidden="true">
+            <div class="sk sk-line w-40"></div>
+            <div class="sk sk-bar"></div>
+          </div>
+        }
+      } @else if (edificios().length === 0) {
+        <div class="empty-state">
+          <span class="material-symbols-rounded">domain_disabled</span>
+          <p>No hay edificios activos registrados.</p>
+        </div>
+      } @else {
+        <ul class="bar-list">
+          @for (e of edificios(); track e.edificioId) {
+            <li class="bar-row" [id]="'occupancy-' + e.edificioCodigo">
+              <div class="bar-meta">
+                <span class="bar-code">{{ e.edificioCodigo }}</span>
+                <span class="bar-name">{{ e.edificioNombre }}</span>
+                <span class="bar-count">{{ e.ocupadas }} / {{ e.totalAulas }} aulas</span>
+                <span class="bar-pct" [class]="'lvl-' + occupancyLevel(e)">{{ e.porcentajeOcupacion }}%</span>
+              </div>
+              <div class="bar-track" role="progressbar"
+                   [attr.aria-valuenow]="e.porcentajeOcupacion" aria-valuemin="0" aria-valuemax="100"
+                   [attr.aria-label]="'Ocupación de ' + e.edificioNombre">
+                <div class="bar-fill" [class]="'lvl-' + occupancyLevel(e)" [style.width.%]="e.porcentajeOcupacion"></div>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- ── Bloque Analítico (Gráficas Dinámicas) ── -->
+    <section class="analytics-section">
+
+      <div class="section-title-bar">
+        <span class="material-symbols-rounded">analytics</span>
+        <h2>Analítica de Uso y Seguridad</h2>
+        <span class="period-badge">Últimos {{ selectedDias() }} días</span>
+      </div>
+
+      <!-- Fila 1: Panorama General (Pie Chart) y Evolución de Uso (Line Chart) -->
+      <div class="analytics-grid-2">
+
+        <!-- 1. Pie Chart - Panorama General -->
+        <article class="glass-card chart-card">
+          <div class="chart-header">
+            <h3>Panorama General</h3>
+            <span class="chart-subtitle">Accesos Exitosos vs Denegados</span>
+          </div>
+
+          <div class="pie-chart-wrapper">
+            <div class="pie-graphic" [style.--pct-exito]="panorama().pctExitosos + '%'">
+              <div class="pie-hole">
+                <span class="pie-total-val">{{ panorama().total }}</span>
+                <span class="pie-total-lbl">Total Accesos</span>
+              </div>
+            </div>
+
+            <div class="chart-legend-v">
+              <div class="legend-row">
+                <span class="dot dot-success"></span>
+                <span class="lbl">Exitosos</span>
+                <strong class="val">{{ panorama().exitosos }}</strong>
+                <span class="pct">({{ panorama().pctExitosos }}%)</span>
+              </div>
+              <div class="legend-row">
+                <span class="dot dot-danger"></span>
+                <span class="lbl">Denegados</span>
+                <strong class="val">{{ panorama().denegados }}</strong>
+                <span class="pct">({{ panorama().pctDenegados }}%)</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Line Chart - Evolución de Uso -->
+        <article class="glass-card chart-card">
+          <div class="chart-header">
+            <h3>Evolución de Uso</h3>
+            <span class="chart-subtitle">Tendencia diaria de accesos</span>
+          </div>
+
+          @if (analytics()?.evolucionUso; as evo) {
+            <div class="line-chart-container">
+              <div class="bars-timeline">
+                @for (d of evo; track d.dia) {
+                  <div class="time-col" [title]="d.fecha + ': ' + d.total + ' accesos'">
+                    <span class="col-val">{{ d.total }}</span>
+                    <div class="col-bar-track">
+                      <div
+                        class="col-bar-fill"
+                        [style.height.%]="(d.total / maxEvolucion()) * 100"
+                      ></div>
+                    </div>
+                    <span class="col-label">{{ d.fecha }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </article>
+
+      </div>
+
+      <!-- Fila 2: Denegados por Puerta, Denegados por Edificio y Horas Pico -->
+      <div class="analytics-grid-3">
+
+        <!-- 3. Horizontal Bars - Denegados por Puerta -->
+        <article class="glass-card chart-card">
+          <div class="chart-header">
+            <h3>Denegados por Puerta</h3>
+            <span class="chart-subtitle">Ranking de bloqueos por aula</span>
+          </div>
+
+          @if (analytics()?.denegadosPorPuerta; as puertas) {
+            @if (puertas.length === 0) {
+              <div class="empty-state">
+                <span class="material-symbols-rounded">check_circle</span>
+                <p>Sin accesos denegados registrados en este periodo.</p>
+              </div>
+            } @else {
+              <div class="hbar-list">
+                @for (p of puertas; track p.aula) {
+                  <div class="hbar-item">
+                    <div class="hbar-label-row">
+                      <span class="hbar-name">{{ p.aula }}</span>
+                      <strong class="hbar-val">{{ p.denegados }}</strong>
+                    </div>
+                    <div class="hbar-track">
+                      <div
+                        class="hbar-fill danger-fill"
+                        [style.width.%]="(p.denegados / maxDenegadosPuerta()) * 100"
+                      ></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </article>
+
+        <!-- 4. Vertical Bars - Denegados por Edificio -->
+        <article class="glass-card chart-card">
+          <div class="chart-header">
+            <h3>Denegados por Edificio</h3>
+            <span class="chart-subtitle">Comparativa por edificio</span>
+          </div>
+
+          @if (analytics()?.denegadosPorEdificio; as edifs) {
+            <div class="vbar-chart-container">
+              @for (e of edifs; track e.codigo) {
+                <div class="vbar-col">
+                  <span class="vbar-val">{{ e.denegados }}</span>
+                  <div class="vbar-track">
+                    <div
+                      class="vbar-fill danger-fill"
+                      [style.height.%]="e.denegados > 0 ? (e.denegados / maxDenegadosEdificio()) * 100 : 4"
+                    ></div>
+                  </div>
+                  <span class="vbar-label">{{ e.edificio }}</span>
+                </div>
+              }
+            </div>
+          }
+        </article>
+
+        <!-- 5. Histogram - Horas Pico -->
+        <article class="glass-card chart-card">
+          <div class="chart-header">
+            <h3>Horas Pico de Tráfico</h3>
+            <span class="chart-subtitle">Afluencia por hora del día (0-23 hrs)</span>
+          </div>
+
+          @if (analytics()?.horasPico; as horas) {
+            <div class="histogram-container">
+              <div class="histogram-bars">
+                @for (h of horas; track h.hora) {
+                  @if (h.hora >= 6 && h.hora <= 22) {
+                    <div class="histo-col" [title]="formatHoraLabel(h.hora) + ': ' + h.trafico + ' personas'">
+                      <div class="histo-track">
+                        <div
+                          class="histo-fill"
+                          [style.height.%]="h.trafico > 0 ? (h.trafico / maxHorasPico()) * 100 : 2"
+                        ></div>
+                      </div>
+                      <span class="histo-label">{{ h.hora }}h</span>
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </article>
+
+      </div>
+
+      <!-- Fila 3: Tabla de Registro en Tiempo Real - ¿Quién entra al edificio? -->
+      <article class="glass-card chart-card full-width">
+        <div class="chart-header flex-between">
+          <div>
+            <h3>¿Quién entra al edificio?</h3>
+            <span class="chart-subtitle">Bitácora en tiempo real de registros de accesos</span>
+          </div>
+          <span class="badge-live">En vivo</span>
+        </div>
+
+        @if (analytics()?.registroReciente; as registros) {
+          @if (registros.length === 0) {
+            <div class="empty-state">
+              <span class="material-symbols-rounded">receipt_long</span>
+              <p>Sin registros de acceso recientes.</p>
+            </div>
+          } @else {
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Hora de Registro</th>
+                    <th>Usuario</th>
+                    <th>Aula / Edificio</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of registros; track r.id) {
+                    <tr>
+                      <td class="font-mono text-muted">
+                        {{ r.timestamp | date: 'dd/MM/yyyy HH:mm:ss' }}
+                      </td>
+                      <td>
+                        <strong class="user-name">{{ r.usuario }}</strong>
+                      </td>
+                      <td>
+                        <span class="room-tag">Aula {{ r.aula_nombre }}</span>
+                        <span class="building-subtag">{{ r.edificio_nombre }}</span>
+                      </td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class]="r.estado === 'Permitido' ? 'badge-active' : 'badge-inactive'"
+                        >
+                          {{ r.estado }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </article>
+
+    </section>
+
+    <!-- Actividad reciente y anomalias generales -->
+    <section class="activity-grid">
+
+      <div class="glass-card panel" aria-labelledby="accesos-title">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="material-symbols-rounded">history</span>
+            <h2 id="accesos-title">Últimos Accesos</h2>
+          </div>
+          <span class="panel-badge">{{ accesos().length }}</span>
+        </div>
+
+        @if (isFirstLoad()) {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="feed-item skeleton" aria-hidden="true">
+              <div class="sk sk-avatar"></div>
+              <div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line w-40"></div></div>
+            </div>
+          }
+        } @else if (accesos().length === 0) {
+          <div class="empty-state">
+            <span class="material-symbols-rounded">door_front</span>
+            <p>Aún no hay accesos registrados.</p>
+          </div>
+        } @else {
+          <ul class="feed">
+            @for (a of accesos(); track a.id) {
+              <li class="feed-item">
+                <span class="feed-icon material-symbols-rounded" [class]="'tone-' + accionMeta(a.accion).tone">
+                  {{ accionMeta(a.accion).icon }}
+                </span>
+                <div class="feed-body">
+                  <div class="feed-line">
+                    <strong>Aula {{ a.aula_nombre }}</strong>
+                    <span class="chip" [class]="'tone-' + accionMeta(a.accion).tone">{{ accionMeta(a.accion).label }}</span>
+                  </div>
+                  <span class="feed-sub">{{ motivoLabel(a.motivo) }}</span>
+                </div>
+                <time class="feed-time" [attr.datetime]="a.timestamp" [title]="a.timestamp | date: 'dd/MM/yyyy HH:mm'">
+                  {{ timeAgo(a.timestamp) }}
+                </time>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="glass-card panel panel-danger" aria-labelledby="anomalias-title">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="material-symbols-rounded">gpp_maybe</span>
+            <h2 id="anomalias-title">Anomalías Recientes</h2>
+          </div>
+          <span class="panel-badge danger">{{ anomalias().length }}</span>
+        </div>
+
+        @if (isFirstLoad()) {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="feed-item skeleton" aria-hidden="true">
+              <div class="sk sk-avatar"></div>
+              <div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line w-40"></div></div>
+            </div>
+          }
+        } @else if (anomalias().length === 0) {
+          <div class="empty-state">
+            <span class="material-symbols-rounded">verified_user</span>
+            <p>Sin anomalías registradas.</p>
+          </div>
+        } @else {
+          <ul class="feed">
+            @for (a of anomalias(); track a.id) {
+              <li class="feed-item">
+                <span class="feed-icon material-symbols-rounded tone-danger">block</span>
+                <div class="feed-body">
+                  <div class="feed-line">
+                    <strong>Aula {{ a.aula_nombre }}</strong>
+                    <span class="chip tone-danger">Denegado</span>
+                  </div>
+                  <span class="feed-sub">{{ motivoLabel(a.motivo) }}</span>
+                </div>
+                <time class="feed-time" [attr.datetime]="a.timestamp" [title]="a.timestamp | date: 'dd/MM/yyyy HH:mm'">
+                  {{ timeAgo(a.timestamp) }}
+                </time>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+    </section>
+  }
+</div>

@@ -21,6 +21,12 @@ export const routes: Routes = [
           import('./pages/home/home.component').then(m => m.HomeComponent),
       },
       {
+        path: 'dashboard',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent),
+      },
+      {
         path: 'personal',
         canActivate: [adminGuard],
         loadComponent: () =>
