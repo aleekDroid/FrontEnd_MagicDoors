@@ -89,8 +89,9 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
   min-height: 380px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
+  overflow-x: auto;
 }
 
 // Sleek Chevron Arrow Buttons (< and >)
@@ -178,6 +179,7 @@ $slide-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 // Slide Entrance Animations
 .floor-plan {
   width: 100%;
+  min-width: max-content;
   position: relative;
   display: flex;
   flex-direction: column;

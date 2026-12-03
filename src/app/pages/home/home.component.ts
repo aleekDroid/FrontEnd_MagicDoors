@@ -6,6 +6,7 @@ import { Building } from '../../core/models/building.model';
 import { ClassroomService } from '../../core/services/classroom.service';
 import { BuildingService } from '../../core/services/building.service';
 import { ClassroomModalComponent } from './classroom-modal/classroom-modal.component';
+import { layoutClassrooms } from './classroom-layout';
 
 type SlideDirection = 'next' | 'prev' | 'none';
 
@@ -38,8 +39,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // ── Aulas ──
   classrooms  = this.classroomService.classrooms;
-  topRow      = computed(() => this.classrooms().filter(c => c.row === 'top').sort((a, b) => a.col - b.col));
-  bottomRow   = computed(() => this.classrooms().filter(c => c.row === 'bottom').sort((a, b) => a.col - b.col));
+  private layout = computed(() => layoutClassrooms(this.classrooms()));
+  topRow      = computed(() => this.layout().top);
+  bottomRow   = computed(() => this.layout().bottom);
 
   selectedClassroom = signal<Classroom | null>(null);
   loading           = signal(true);
@@ -114,7 +116,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (this.selectedClassroom()) return;
-    const tag = (event.target as HTMLElement)?.tagName;
+    const target = event.target as HTMLElement;
+    if (target?.closest('.carousel-viewport')) return;
+    const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     if (event.key === 'ArrowRight') this.nextBuilding();
