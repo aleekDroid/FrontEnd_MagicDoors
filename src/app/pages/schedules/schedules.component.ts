@@ -157,7 +157,7 @@ export class SchedulesComponent implements OnInit {
     if (!confirm('¿Estás seguro de eliminar este horario?')) return;
 
     const token = this.auth.getToken?.() ?? localStorage.getItem('token') ?? '';
-    this.http.delete(`${environment.apiUrl}/api/aulas/sesiones/${id}`, {
+    this.http.delete(`${environment.apiUrl}/aulas/sesiones/${id}`, {
       headers: new HttpHeaders({ Authorization: `Bearer ${token}` })
     }).subscribe({
       next: () => {

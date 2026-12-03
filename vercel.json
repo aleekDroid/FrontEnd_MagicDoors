@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "dist/mg-magic-doors/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://backend-md-34zd.onrender.com/api/:path*"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

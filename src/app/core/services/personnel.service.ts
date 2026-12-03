@@ -18,8 +18,8 @@ function mapUsuario(u: any): Personnel {
   const firstName = parts[0] || '';
   const lastName  = parts.slice(1).join(' ') || '';
   const initials  = `${firstName[0] || ''}${lastName[0] || ''}`.toUpperCase();
-  // Map rol_id: 1=admin→director, 2=usuario→teacher, others→cleaning
-  const roleMap: Record<number, Personnel['role']> = { 1: 'director', 2: 'teacher' };
+  // Map rol_id: 1=admin→director, 2=usuario→teacher, 3=limpieza→cleaning
+  const roleMap: Record<number, Personnel['role']> = { 1: 'director', 2: 'teacher', 3: 'cleaning' };
   const role: Personnel['role'] = roleMap[u.rol_id] ?? 'cleaning';
   return {
     id:             String(u.id),
@@ -63,7 +63,7 @@ export class PersonnelService {
       return of(newItem).pipe(delay(400));
     }
     // Map frontend → backend payload
-    const rolMap: Record<string, number> = { director: 1, teacher: 2, coordinator: 2, cleaning: 2, admin: 1 };
+    const rolMap: Record<string, number> = { director: 1, teacher: 2, coordinator: 2, cleaning: 3, admin: 1 };
 const payload = {
       nombre:  `${data.firstName} ${data.lastName}`.trim(),
       email:   data.email,
@@ -72,7 +72,6 @@ const payload = {
       telefono: data.phone,           
       departamento: data.department   
     };
-    console.log('📤 POST /registro con payload:', payload);
     return this.http.post<any>(`${this.API_URL}/registro`, payload).pipe(
       map(mapUsuario),
       tap(item => {
@@ -88,7 +87,7 @@ const payload = {
       this.personnel.set([...this.mockData]);
       return of(this.mockData.find(p => p.id === id)!).pipe(delay(400));
     }
-    const rolMap: Record<string, number> = { director: 1, teacher: 2, coordinator: 2, cleaning: 2, admin: 1 };
+    const rolMap: Record<string, number> = { director: 1, teacher: 2, coordinator: 2, cleaning: 3, admin: 1 };
 const payload: any = {
       nombre: data.firstName && data.lastName ? `${data.firstName} ${data.lastName}`.trim() : undefined,
       email:  data.email,

@@ -4,7 +4,7 @@ Aplicación web desarrollada en Angular (Standalone Components + Signals) para e
 
 ## Requisitos
 
-- Node.js 18+
+- Node.js compatible con Angular 20: `^20.19.0`, `^22.12.0` o `>=24.0.0`
 - Angular CLI
 - Servidor Backend en ejecución en http://localhost:3000
 
@@ -65,7 +65,11 @@ src/app/
 ## Compilación para Producción
 
 ```bash
-ng build
+npm run build
 ```
 
-Los archivos generados se ubicarán en `dist/mg-magic-doors`.
+Los archivos generados se ubicarán en `dist/mg-magic-doors/browser`. La API
+usa la ruta relativa `/api`: en desarrollo el proxy la dirige a localhost,
+y en Vercel `vercel.json` redirige las solicitudes al backend en Render y
+las rutas de Angular a `index.html`.
+No se deben guardar secretos en las variables del frontend.
